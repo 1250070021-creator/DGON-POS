@@ -1,5 +1,5 @@
 
-const CACHE_NAME = "dgon-pos-pastel-v5";
+const CACHE_NAME = "dgon-pos-splash-v6";
 
 const ASSETS = [
     "./",
@@ -8,7 +8,9 @@ const ASSETS = [
     "./app.js",
     "./manifest.json",
     "./anh1.png",
-    "./anh2.png"
+    "./anh2.png",
+    "./splash.css",
+    "./splash.js"
 ];
 
 // ==========================================
@@ -16,44 +18,68 @@ const ASSETS = [
 // ==========================================
 
 self.addEventListener("install", (event) => {
+
     event.waitUntil(
+
         caches.open(CACHE_NAME)
+
             .then((cache) => {
+
                 console.log("DGON-POS: Creating cache");
+
                 return cache.addAll(ASSETS);
+
             })
+
             .then(() => self.skipWaiting())
+
     );
+
 });
 
 // ==========================================
-// XOA CACHE PHIEN BAN CU
+// XOA CACHE CU
 // ==========================================
 
 self.addEventListener("activate", (event) => {
+
     event.waitUntil(
+
         caches.keys()
+
             .then((keys) => {
+
                 return Promise.all(
+
                     keys
+
                         .filter((key) =>
+
                             key.startsWith("dgon-pos") &&
                             key !== CACHE_NAME
+
                         )
+
                         .map((key) => caches.delete(key))
+
                 );
+
             })
+
             .then(() => self.clients.claim())
+
     );
+
 });
 
 // ==========================================
-// XU LY YEU CAU TAI NGUYEN
+// XU LY TAI NGUYEN
 // ==========================================
 
 self.addEventListener("fetch", (event) => {
 
     const request = event.request;
+
     const url = new URL(request.url);
 
     if (request.method !== "GET") {
@@ -69,25 +95,42 @@ self.addEventListener("fetch", (event) => {
     }
 
     event.respondWith(
+
         fetch(request, { cache: "no-cache" })
+
             .then(async (response) => {
 
                 if (response.ok) {
+
                     try {
-                        const cache = await caches.open(CACHE_NAME);
-                        await cache.put(request, response.clone());
+
+                        const cache =
+                            await caches.open(CACHE_NAME);
+
+                        await cache.put(
+                            request,
+                            response.clone()
+                        );
+
                     } catch (error) {
+
                         console.warn("Cache error:", error);
+
                     }
+
                 }
 
                 return response;
 
             })
+
             .catch(async () => {
 
-                const cache = await caches.open(CACHE_NAME);
-                const cachedResponse = await cache.match(request);
+                const cache =
+                    await caches.open(CACHE_NAME);
+
+                const cachedResponse =
+                    await cache.match(request);
 
                 if (cachedResponse) {
                     return cachedResponse;
@@ -95,7 +138,8 @@ self.addEventListener("fetch", (event) => {
 
                 if (request.mode === "navigate") {
 
-                    const fallback = await cache.match("./index.html");
+                    const fallback =
+                        await cache.match("./index.html");
 
                     if (fallback) {
                         return fallback;
@@ -103,28 +147,37 @@ self.addEventListener("fetch", (event) => {
 
                 }
 
-                return new Response("DGON-POS: Khong co ket noi mang", {
-                    status: 503,
-                    statusText: "Service Unavailable",
-                    headers: {
-                        "Content-Type": "text/plain; charset=utf-8"
+                return new Response(
+                    "DGON-POS: Khong co ket noi mang",
+                    {
+                        status: 503,
+                        statusText: "Service Unavailable",
+                        headers: {
+                            "Content-Type":
+                                "text/plain; charset=utf-8"
+                        }
                     }
-                });
+                );
 
             })
+
     );
 
 });
 
 // ==========================================
-// HO TRO CAP NHAT UNG DUNG
+// CAP NHAT UNG DUNG
 // ==========================================
 
 self.addEventListener("message", (event) => {
 
-    if (event.data === "SKIP_WAITING" ||
-        event.data?.type === "SKIP_WAITING") {
+    if (
+        event.data === "SKIP_WAITING" ||
+        event.data?.type === "SKIP_WAITING"
+    ) {
+
         self.skipWaiting();
+
     }
 
 });

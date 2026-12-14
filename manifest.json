@@ -1,7 +1,7 @@
 
 {
     "id": "./",
-    "name": "DGON - Hệ thống bán hàng",
+    "name": "DGON - Coffee & Fruit",
     "short_name": "DGON-POS",
     "description": "Ứng dụng quản lý bán hàng DGON Coffee & Fruit",
     "lang": "vi",
@@ -9,7 +9,7 @@
     "scope": "./",
     "display": "standalone",
     "orientation": "any",
-    "background_color": "#fff5f7",
+    "background_color": "#fce4ec",
     "theme_color": "#f8bbd0",
     "categories": [
         "business",

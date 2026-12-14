@@ -1,0 +1,358 @@
+
+/* ==========================================
+   DGON-POS - SPLASH SCREEN
+   Design by Thang Quang
+========================================== */
+
+body.dgon-loading {
+    overflow: hidden !important;
+}
+
+#dgonSplash {
+    position: fixed;
+    inset: 0;
+    z-index: 999999;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: "Be Vietnam Pro", sans-serif;
+    background: linear-gradient(
+        145deg,
+        #fff7fa 0%,
+        #fce4ec 30%,
+        #f8bbd0 70%,
+        #eda4be 100%
+    );
+    transition:
+        opacity 0.65s ease,
+        visibility 0.65s ease;
+}
+
+#dgonSplash.dgon-splash-hide {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+}
+
+/* Hinh tron trang tri */
+
+.dgon-splash-circle {
+    position: absolute;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.25);
+    pointer-events: none;
+    animation: dgonFloat 6s ease-in-out infinite;
+}
+
+.dgon-circle-1 {
+    width: 280px;
+    height: 280px;
+    top: -110px;
+    left: -100px;
+}
+
+.dgon-circle-2 {
+    width: 330px;
+    height: 330px;
+    right: -150px;
+    bottom: -120px;
+    animation-delay: 1s;
+}
+
+.dgon-circle-3 {
+    width: 75px;
+    height: 75px;
+    top: 14%;
+    right: 10%;
+    animation-delay: 0.5s;
+}
+
+.dgon-circle-4 {
+    width: 45px;
+    height: 45px;
+    bottom: 25%;
+    left: 10%;
+    animation-delay: 1.5s;
+}
+
+/* Noi dung chinh */
+
+.dgon-splash-content {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    max-width: 420px;
+    padding: 24px;
+    box-sizing: border-box;
+    text-align: center;
+    animation: dgonContentIn 0.8s ease both;
+}
+
+/* Logo */
+
+.dgon-splash-logo-box {
+    position: relative;
+    width: 140px;
+    height: 140px;
+    margin: 0 auto 24px;
+    border-radius: 38px;
+    padding: 8px;
+    box-sizing: border-box;
+    background: rgba(255, 255, 255, 0.65);
+    border: 2px solid rgba(255, 255, 255, 0.9);
+    box-shadow:
+        0 15px 40px rgba(156, 56, 94, 0.18),
+        0 0 0 10px rgba(255, 255, 255, 0.15);
+    animation: dgonLogoFloat 2.8s ease-in-out infinite;
+}
+
+.dgon-splash-logo {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 30px;
+}
+
+.dgon-splash-logo-fallback {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 100%;
+    border-radius: 30px;
+    background: #fce4ec;
+    color: #963b60;
+    font-size: 56px;
+    font-weight: 800;
+}
+
+.dgon-splash-logo-fallback[hidden] {
+    display: none;
+}
+
+/* Hieu ung ngoi sao */
+
+.dgon-sparkle {
+    position: absolute;
+    color: #ffffff;
+    font-size: 24px;
+    animation: dgonSparkle 1.8s ease-in-out infinite;
+}
+
+.dgon-sparkle-1 {
+    top: -12px;
+    right: -25px;
+}
+
+.dgon-sparkle-2 {
+    bottom: 8px;
+    left: -30px;
+    font-size: 18px;
+    animation-delay: 0.6s;
+}
+
+/* Ten thuong hieu */
+
+.dgon-splash-title {
+    margin: 0;
+    padding: 0;
+    font-size: clamp(44px, 12vw, 60px);
+    font-weight: 800;
+    letter-spacing: 9px;
+    line-height: 1.2;
+    color: #873452;
+    text-indent: 9px;
+    text-shadow: 0 3px 10px rgba(135, 52, 82, 0.1);
+}
+
+.dgon-splash-subtitle {
+    margin: 8px 0 0;
+    color: #a04b6c;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 5px;
+}
+
+.dgon-splash-slogan {
+    margin: 25px 0 8px;
+    color: #873452;
+    font-family: "Playfair Display", Georgia, serif;
+    font-size: 25px;
+    font-weight: 600;
+    font-style: italic;
+}
+
+.dgon-splash-description {
+    margin: 0;
+    color: #a04b6c;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+/* Thanh tien trinh */
+
+.dgon-splash-loading {
+    width: 180px;
+    margin: 30px auto 0;
+}
+
+.dgon-progress-track {
+    width: 100%;
+    height: 5px;
+    border-radius: 20px;
+    overflow: hidden;
+    background: rgba(255, 255, 255, 0.7);
+}
+
+.dgon-progress-bar {
+    width: 0;
+    height: 100%;
+    border-radius: 20px;
+    background: linear-gradient(
+        90deg,
+        #a83f69,
+        #d8759c,
+        #ed9aba
+    );
+    animation: dgonProgress 2.5s linear forwards;
+}
+
+.dgon-loading-text {
+    margin: 13px 0 0;
+    font-size: 11px;
+    color: #a04b6c;
+    letter-spacing: 0.3px;
+}
+
+/* Footer */
+
+.dgon-splash-footer {
+    position: absolute;
+    z-index: 2;
+    left: 0;
+    right: 0;
+    bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    text-align: center;
+    color: #a04b6c;
+}
+
+.dgon-splash-footer p {
+    margin: 5px 0;
+    font-size: 11px;
+    letter-spacing: 0.5px;
+}
+
+.dgon-splash-footer small {
+    font-size: 9px;
+    letter-spacing: 2px;
+    opacity: 0.75;
+}
+
+/* Animation */
+
+@keyframes dgonContentIn {
+    from {
+        opacity: 0;
+        transform: translateY(22px) scale(0.94);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+@keyframes dgonLogoFloat {
+    0%, 100% {
+        transform: translateY(0);
+    }
+
+    50% {
+        transform: translateY(-7px);
+    }
+}
+
+@keyframes dgonFloat {
+    0%, 100% {
+        transform: translateY(0);
+    }
+
+    50% {
+        transform: translateY(-20px);
+    }
+}
+
+@keyframes dgonSparkle {
+    0%, 100% {
+        opacity: 0.4;
+        transform: scale(0.8);
+    }
+
+    50% {
+        opacity: 1;
+        transform: scale(1.2);
+    }
+}
+
+@keyframes dgonProgress {
+    from {
+        width: 0;
+    }
+
+    to {
+        width: 100%;
+    }
+}
+
+/* Man hinh nho */
+
+@media (max-width: 480px) {
+    .dgon-splash-logo-box {
+        width: 125px;
+        height: 125px;
+    }
+
+    .dgon-splash-slogan {
+        font-size: 23px;
+    }
+}
+
+@media (max-height: 550px) {
+    .dgon-splash-logo-box {
+        width: 80px;
+        height: 80px;
+        margin-bottom: 10px;
+    }
+
+    .dgon-splash-title {
+        font-size: 34px;
+    }
+
+    .dgon-splash-slogan {
+        margin-top: 10px;
+        font-size: 18px;
+    }
+
+    .dgon-splash-loading {
+        margin-top: 15px;
+    }
+
+    .dgon-splash-footer {
+        bottom: 5px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #dgonSplash,
+    #dgonSplash * {
+        animation: none !important;
+        transition: none !important;
+    }
+
+    .dgon-progress-bar {
+        width: 100%;
+    }
+}
