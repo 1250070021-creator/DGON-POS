@@ -1,87 +1,130 @@
 
-const CACHE_NAME = "dgon-pos-commercial-v2";
+const CACHE_NAME = "dgon-pos-pastel-v5";
 
-const APP_FILES = [
+const ASSETS = [
     "./",
     "./index.html",
     "./style.css",
     "./app.js",
     "./manifest.json",
-    "./icon.svg"
+    "./anh1.png",
+    "./anh2.png"
 ];
 
-// Cài đặt Service Worker
-self.addEventListener("install", event => {
+// ==========================================
+// CAI DAT SERVICE WORKER
+// ==========================================
+
+self.addEventListener("install", (event) => {
     event.waitUntil(
         caches.open(CACHE_NAME)
-            .then(cache => cache.addAll(APP_FILES))
+            .then((cache) => {
+                console.log("DGON-POS: Creating cache");
+                return cache.addAll(ASSETS);
+            })
             .then(() => self.skipWaiting())
     );
 });
 
-// Xóa bộ nhớ đệm của phiên bản cũ
-self.addEventListener("activate", event => {
+// ==========================================
+// XOA CACHE PHIEN BAN CU
+// ==========================================
+
+self.addEventListener("activate", (event) => {
     event.waitUntil(
         caches.keys()
-            .then(keys => Promise.all(
-                keys
-                    .filter(key =>
-                        key.startsWith("dgon-pos-") &&
-                        key !== CACHE_NAME
-                    )
-                    .map(key => caches.delete(key))
-            ))
+            .then((keys) => {
+                return Promise.all(
+                    keys
+                        .filter((key) =>
+                            key.startsWith("dgon-pos") &&
+                            key !== CACHE_NAME
+                        )
+                        .map((key) => caches.delete(key))
+                );
+            })
             .then(() => self.clients.claim())
     );
 });
 
-// Xử lý truy cập website
-self.addEventListener("fetch", event => {
+// ==========================================
+// XU LY YEU CAU TAI NGUYEN
+// ==========================================
+
+self.addEventListener("fetch", (event) => {
+
     const request = event.request;
+    const url = new URL(request.url);
 
-    if (request.method !== "GET") return;
+    if (request.method !== "GET") {
+        return;
+    }
 
-    if (
-        new URL(request.url).origin !== self.location.origin
-    ) return;
+    if (url.origin !== self.location.origin) {
+        return;
+    }
+
+    if (!url.href.startsWith(self.registration.scope)) {
+        return;
+    }
 
     event.respondWith(
-        fetch(request)
-            .then(async response => {
+        fetch(request, { cache: "no-cache" })
+            .then(async (response) => {
 
                 if (response.ok) {
-                    const cache = await caches.open(CACHE_NAME);
-
-                    await cache.put(
-                        request,
-                        response.clone()
-                    ).catch(() => {});
+                    try {
+                        const cache = await caches.open(CACHE_NAME);
+                        await cache.put(request, response.clone());
+                    } catch (error) {
+                        console.warn("Cache error:", error);
+                    }
                 }
 
                 return response;
+
             })
             .catch(async () => {
 
-                const cached = await caches.match(request);
+                const cache = await caches.open(CACHE_NAME);
+                const cachedResponse = await cache.match(request);
 
-                if (cached) return cached;
-
-                if (request.mode === "navigate") {
-                    const home = await caches.match("./index.html");
-
-                    if (home) return home;
+                if (cachedResponse) {
+                    return cachedResponse;
                 }
 
-                return new Response(
-                    "DGON POS đang ngoại tuyến.",
-                    {
-                        status: 503,
-                        headers: {
-                            "Content-Type":
-                                "text/plain;charset=utf-8"
-                        }
+                if (request.mode === "navigate") {
+
+                    const fallback = await cache.match("./index.html");
+
+                    if (fallback) {
+                        return fallback;
                     }
-                );
+
+                }
+
+                return new Response("DGON-POS: Khong co ket noi mang", {
+                    status: 503,
+                    statusText: "Service Unavailable",
+                    headers: {
+                        "Content-Type": "text/plain; charset=utf-8"
+                    }
+                });
+
             })
     );
+
+});
+
+// ==========================================
+// HO TRO CAP NHAT UNG DUNG
+// ==========================================
+
+self.addEventListener("message", (event) => {
+
+    if (event.data === "SKIP_WAITING" ||
+        event.data?.type === "SKIP_WAITING") {
+        self.skipWaiting();
+    }
+
 });

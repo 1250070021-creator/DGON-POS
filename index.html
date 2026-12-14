@@ -6,23 +6,27 @@
     <meta name="viewport"
           content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 
-    <meta name="theme-color" content="#873448">
+    <meta name="theme-color" content="#f8bbd0">
+    <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style"
-          content="default">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="DGON-POS">
+    <meta name="application-name" content="DGON-POS">
 
     <title>DGON | Point of Sale</title>
 
-    <link rel="manifest" href="manifest.json">
-    <link rel="icon" href="icon.svg" type="image/svg+xml">
-    <link rel="apple-touch-icon" href="icon.svg">
+    <!-- LOGO VA PWA -->
+    <link rel="manifest" href="./manifest.json">
+    <link rel="icon" href="./anh1.png" type="image/png">
+    <link rel="shortcut icon" href="./anh1.png">
+    <link rel="apple-touch-icon" href="./anh2.png">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@1,600;1,700&display=swap"
           rel="stylesheet">
 
-    <link rel="stylesheet" href="style.css">
-    <script src="app.js" defer></script>
+    <link rel="stylesheet" href="./style.css">
+    <script src="./app.js" defer></script>
 </head>
 
 <body>
@@ -34,7 +38,7 @@
     <aside class="sidebar">
 
         <div class="brand">
-            <img src="icon.svg" alt="DGON">
+            <img src="./anh1.png" alt="DGON">
             <div>
                 <h1>DGON</h1>
                 <p>COFFEE & FRUIT</p>
@@ -45,39 +49,33 @@
 
         <nav class="navigation">
 
-            <button class="nav-btn active"
-                    data-page="pos">
+            <button class="nav-btn active" data-page="pos">
                 <span class="nav-icon">▦</span>
                 <span>Bán hàng</span>
             </button>
 
-            <button class="nav-btn"
-                    data-page="orders">
+            <button class="nav-btn" data-page="orders">
                 <span class="nav-icon">▤</span>
                 <span>Hóa đơn</span>
             </button>
 
-            <button class="nav-btn"
-                    data-page="held">
+            <button class="nav-btn" data-page="held">
                 <span class="nav-icon">◷</span>
                 <span>Đơn tạm</span>
                 <span id="heldBadge" class="nav-badge">0</span>
             </button>
 
-            <button class="nav-btn"
-                    data-page="reports">
+            <button class="nav-btn" data-page="reports">
                 <span class="nav-icon">▥</span>
                 <span>Doanh thu</span>
             </button>
 
-            <button class="nav-btn"
-                    data-page="shift">
+            <button class="nav-btn" data-page="shift">
                 <span class="nav-icon">▣</span>
                 <span>Ca bán hàng</span>
             </button>
 
-            <button class="nav-btn"
-                    data-page="settings">
+            <button class="nav-btn" data-page="settings">
                 <span class="nav-icon">⚙</span>
                 <span>Cài đặt</span>
             </button>
@@ -86,8 +84,7 @@
 
         <div class="sidebar-bottom">
 
-            <button class="secondary-btn full"
-                    id="installBtn">
+            <button class="secondary-btn full" id="installBtn">
                 ↓ Cài đặt ứng dụng
             </button>
 
@@ -119,8 +116,7 @@
 
             <div class="header-actions">
 
-                <span class="online-status"
-                      id="onlineStatus">
+                <span class="online-status" id="onlineStatus">
                     ● Trực tuyến
                 </span>
 
@@ -178,16 +174,14 @@
                                oninput="renderProducts()">
                     </div>
 
-                    <div id="categories"
-                         class="categories"></div>
+                    <div id="categories" class="categories"></div>
 
                     <div class="section-heading">
                         <h3>Thực đơn đồ uống</h3>
                         <span id="productCount"></span>
                     </div>
 
-                    <div class="product-grid"
-                         id="productGrid"></div>
+                    <div class="product-grid" id="productGrid"></div>
 
                 </div>
 
@@ -199,12 +193,10 @@
 
                         <div>
                             <h3>Đơn hàng mới</h3>
-                            <p class="muted"
-                               id="orderNumber"></p>
+                            <p class="muted" id="orderNumber"></p>
                         </div>
 
-                        <button class="danger-text"
-                                onclick="clearCart()">
+                        <button class="danger-text" onclick="clearCart()">
                             Xóa đơn
                         </button>
 
@@ -231,8 +223,7 @@
                                oninput="saveDraft()">
                     </div>
 
-                    <div class="cart-items"
-                         id="cartItems"></div>
+                    <div class="cart-items" id="cartItems"></div>
 
                     <textarea id="orderNote"
                               placeholder="Ghi chú chung cho đơn hàng..."
@@ -480,8 +471,7 @@
                     <h3>Đơn hàng đang chờ</h3>
                 </div>
 
-                <div id="heldList"
-                     class="held-grid"></div>
+                <div id="heldList" class="held-grid"></div>
             </div>
 
         </section>
@@ -570,8 +560,7 @@
 
                 <div class="section-heading">
                     <h3>Quản lý ca bán hàng</h3>
-                    <span id="shiftStatus"
-                          class="muted"></span>
+                    <span id="shiftStatus" class="muted"></span>
                 </div>
 
                 <div class="form-grid">
@@ -682,7 +671,7 @@
 
                 <div class="login-box">
 
-                    <img src="icon.svg" alt="DGON">
+                    <img src="./anh2.png" alt="DGON">
 
                     <h3>Quản trị cửa hàng</h3>
 
@@ -747,8 +736,7 @@
 
                     <h3>Thông tin cửa hàng</h3>
 
-                    <form id="storeForm"
-                          class="form-grid">
+                    <form id="storeForm" class="form-grid">
 
                         <div class="field">
                             <label>Tên cửa hàng</label>
@@ -1053,6 +1041,28 @@
 </div>
 
 <div id="toast" class="toast"></div>
+
+<!-- DANG KY SERVICE WORKER -->
+
+<script>
+    if ("serviceWorker" in navigator) {
+        window.addEventListener("load", async function () {
+            try {
+                const existing =
+                    await navigator.serviceWorker.getRegistration("./");
+
+                const registration = existing ||
+                    await navigator.serviceWorker.register("./sw.js");
+
+                await registration.update();
+
+                console.log("DGON-POS PWA ready");
+            } catch (error) {
+                console.error("Service Worker error:", error);
+            }
+        });
+    }
+</script>
 
 </body>
 </html>
