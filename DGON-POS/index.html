@@ -1,0 +1,1058 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+
+    <meta name="theme-color" content="#873448">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style"
+          content="default">
+
+    <title>DGON | Point of Sale</title>
+
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" href="icon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="icon.svg">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@1,600;1,700&display=swap"
+          rel="stylesheet">
+
+    <link rel="stylesheet" href="style.css">
+    <script src="app.js" defer></script>
+</head>
+
+<body>
+
+<div class="app">
+
+    <!-- THANH ĐIỀU HƯỚNG -->
+
+    <aside class="sidebar">
+
+        <div class="brand">
+            <img src="icon.svg" alt="DGON">
+            <div>
+                <h1>DGON</h1>
+                <p>COFFEE & FRUIT</p>
+            </div>
+        </div>
+
+        <div class="nav-label">WORKSPACE</div>
+
+        <nav class="navigation">
+
+            <button class="nav-btn active"
+                    data-page="pos">
+                <span class="nav-icon">▦</span>
+                <span>Bán hàng</span>
+            </button>
+
+            <button class="nav-btn"
+                    data-page="orders">
+                <span class="nav-icon">▤</span>
+                <span>Hóa đơn</span>
+            </button>
+
+            <button class="nav-btn"
+                    data-page="held">
+                <span class="nav-icon">◷</span>
+                <span>Đơn tạm</span>
+                <span id="heldBadge" class="nav-badge">0</span>
+            </button>
+
+            <button class="nav-btn"
+                    data-page="reports">
+                <span class="nav-icon">▥</span>
+                <span>Doanh thu</span>
+            </button>
+
+            <button class="nav-btn"
+                    data-page="shift">
+                <span class="nav-icon">▣</span>
+                <span>Ca bán hàng</span>
+            </button>
+
+            <button class="nav-btn"
+                    data-page="settings">
+                <span class="nav-icon">⚙</span>
+                <span>Cài đặt</span>
+            </button>
+
+        </nav>
+
+        <div class="sidebar-bottom">
+
+            <button class="secondary-btn full"
+                    id="installBtn">
+                ↓ Cài đặt ứng dụng
+            </button>
+
+            <div class="store-info">
+                <strong>DGON Coffee & Fruit</strong>
+                <p>18 Nguyễn Oanh</p>
+                <p>P. Hạnh Thông, TP.HCM</p>
+                <p>0911411859</p>
+            </div>
+
+            <div class="designer">
+                Design by Thăng Quang
+            </div>
+
+        </div>
+
+    </aside>
+
+    <!-- NỘI DUNG CHÍNH -->
+
+    <main class="main">
+
+        <header class="topbar">
+
+            <div>
+                <h2 id="pageTitle">Bán hàng</h2>
+                <p id="clock"></p>
+            </div>
+
+            <div class="header-actions">
+
+                <span class="online-status"
+                      id="onlineStatus">
+                    ● Trực tuyến
+                </span>
+
+                <button class="avatar"
+                        onclick="showPage('settings')"
+                        title="Cài đặt">
+                    D
+                </button>
+
+            </div>
+
+        </header>
+
+        <!-- TRANG BÁN HÀNG -->
+
+        <section class="page active" id="page-pos">
+
+            <div class="pos-layout">
+
+                <div class="menu-area">
+
+                    <div class="hero">
+                        <div class="hero-decoration">✿</div>
+
+                        <small>DGON • COFFEE & FRUIT</small>
+
+                        <h2>Fresh & Sweet.</h2>
+
+                        <p>Hương vị tươi mới mỗi ngày.</p>
+
+                        <span class="hero-tag">
+                            HANDCRAFTED WITH LOVE
+                        </span>
+                    </div>
+
+                    <div class="quick-stats">
+
+                        <div class="mini-stat">
+                            <span>Doanh thu hôm nay</span>
+                            <strong id="todayRevenue">0đ</strong>
+                        </div>
+
+                        <div class="mini-stat">
+                            <span>Đơn hàng hôm nay</span>
+                            <strong id="todayOrders">0</strong>
+                        </div>
+
+                    </div>
+
+                    <div class="search-box">
+                        <span>⌕</span>
+
+                        <input id="productSearch"
+                               placeholder="Tìm kiếm đồ uống..."
+                               oninput="renderProducts()">
+                    </div>
+
+                    <div id="categories"
+                         class="categories"></div>
+
+                    <div class="section-heading">
+                        <h3>Thực đơn đồ uống</h3>
+                        <span id="productCount"></span>
+                    </div>
+
+                    <div class="product-grid"
+                         id="productGrid"></div>
+
+                </div>
+
+                <!-- GIỎ HÀNG -->
+
+                <aside class="order-panel" id="orderPanel">
+
+                    <div class="section-heading">
+
+                        <div>
+                            <h3>Đơn hàng mới</h3>
+                            <p class="muted"
+                               id="orderNumber"></p>
+                        </div>
+
+                        <button class="danger-text"
+                                onclick="clearCart()">
+                            Xóa đơn
+                        </button>
+
+                    </div>
+
+                    <div class="segmented">
+
+                        <button id="takeawayBtn"
+                                class="active"
+                                onclick="setService('Mang đi')">
+                            Mang đi
+                        </button>
+
+                        <button id="dineinBtn"
+                                onclick="setService('Tại quán')">
+                            Tại quán
+                        </button>
+
+                    </div>
+
+                    <div id="tableArea" hidden>
+                        <input id="tableNumber"
+                               placeholder="Số bàn"
+                               oninput="saveDraft()">
+                    </div>
+
+                    <div class="cart-items"
+                         id="cartItems"></div>
+
+                    <textarea id="orderNote"
+                              placeholder="Ghi chú chung cho đơn hàng..."
+                              oninput="saveDraft()"></textarea>
+
+                    <div class="divider"></div>
+
+                    <div class="summary-row">
+                        <span>Số lượng</span>
+                        <strong id="itemCount">0 ly</strong>
+                    </div>
+
+                    <div class="summary-row">
+                        <span>Tạm tính</span>
+                        <strong id="subtotal">0đ</strong>
+                    </div>
+
+                    <div class="summary-row">
+
+                        <span>Giảm giá</span>
+
+                        <div class="discount-group">
+
+                            <input id="discount"
+                                   type="number"
+                                   min="0"
+                                   value="0"
+                                   oninput="updateTotals()">
+
+                            <select id="discountType"
+                                    onchange="updateTotals()">
+                                <option value="percent">%</option>
+                                <option value="fixed">đ</option>
+                            </select>
+
+                        </div>
+
+                    </div>
+
+                    <div class="summary-row">
+                        <span>Tiền giảm</span>
+                        <strong id="discountAmount">0đ</strong>
+                    </div>
+
+                    <div class="total-row">
+                        <span>Tổng thanh toán</span>
+                        <strong id="total">0đ</strong>
+                    </div>
+
+                    <p class="field-label">
+                        Phương thức thanh toán
+                    </p>
+
+                    <div class="segmented">
+
+                        <button id="cashBtn"
+                                class="active"
+                                onclick="setPayment('cash')">
+                            Tiền mặt
+                        </button>
+
+                        <button id="bankBtn"
+                                onclick="setPayment('bank')">
+                            Chuyển khoản
+                        </button>
+
+                    </div>
+
+                    <!-- TIỀN MẶT -->
+
+                    <div id="cashBox">
+
+                        <label for="cashReceived">
+                            Tiền khách đưa
+                        </label>
+
+                        <input id="cashReceived"
+                               type="number"
+                               inputmode="numeric"
+                               min="0"
+                               value="0"
+                               oninput="updateChange()">
+
+                        <div class="quick-cash">
+
+                            <button onclick="setCashExact()">
+                                Vừa đủ
+                            </button>
+
+                            <button onclick="setCash(50000)">
+                                50k
+                            </button>
+
+                            <button onclick="setCash(100000)">
+                                100k
+                            </button>
+
+                            <button onclick="setCash(200000)">
+                                200k
+                            </button>
+
+                            <button onclick="setCash(500000)">
+                                500k
+                            </button>
+
+                        </div>
+
+                        <div class="change-box">
+                            <span>Tiền trả khách</span>
+                            <strong id="cashChange">0đ</strong>
+                        </div>
+
+                    </div>
+
+                    <!-- CHUYỂN KHOẢN -->
+
+                    <div class="qr-box" id="bankBox" hidden>
+
+                        <div class="bank-logo">MB BANK</div>
+
+                        <p>Ngân hàng Quân đội</p>
+
+                        <strong id="bankAccount">
+                            222204048686
+                        </strong>
+
+                        <button class="small-btn"
+                                onclick="copyAccount()">
+                            Sao chép STK
+                        </button>
+
+                        <img id="qrImage"
+                             alt="Mã QR thanh toán MB Bank"
+                             hidden
+                             onerror="qrError()">
+
+                        <h3 id="qrAmount">0đ</h3>
+
+                        <p id="qrMessage">
+                            Chọn món để tạo mã QR.
+                        </p>
+
+                        <label class="checkbox-label">
+
+                            <input type="checkbox"
+                                   id="bankConfirmed">
+
+                            Tôi đã kiểm tra và nhận đủ tiền.
+
+                        </label>
+
+                    </div>
+
+                    <button id="payButton"
+                            class="primary-btn full pay-btn"
+                            onclick="checkout()">
+                        Thanh toán đơn hàng
+                    </button>
+
+                    <button class="secondary-btn full"
+                            onclick="holdOrder()">
+                        Lưu đơn tạm
+                    </button>
+
+                </aside>
+
+            </div>
+
+        </section>
+
+        <!-- LỊCH SỬ HÓA ĐƠN -->
+
+        <section class="page" id="page-orders">
+
+            <div class="panel">
+
+                <div class="section-heading">
+                    <h3>Lịch sử hóa đơn</h3>
+                    <button class="primary-btn"
+                            onclick="exportCSV()">
+                        Xuất CSV
+                    </button>
+                </div>
+
+                <div class="toolbar">
+
+                    <input id="orderSearch"
+                           placeholder="Tìm mã hóa đơn, tên món..."
+                           oninput="renderOrders()">
+
+                    <input id="orderDate"
+                           type="date"
+                           onchange="renderOrders()">
+
+                    <select id="orderMethod"
+                            onchange="renderOrders()">
+
+                        <option value="all">Tất cả thanh toán</option>
+                        <option value="cash">Tiền mặt</option>
+                        <option value="bank">Chuyển khoản</option>
+
+                    </select>
+
+                    <select id="orderStatus"
+                            onchange="renderOrders()">
+
+                        <option value="all">Tất cả trạng thái</option>
+                        <option value="paid">Đã thanh toán</option>
+                        <option value="cancelled">Đã hủy</option>
+
+                    </select>
+
+                </div>
+
+                <div class="table-wrap">
+
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Mã hóa đơn</th>
+                                <th>Thời gian</th>
+                                <th>Số ly</th>
+                                <th>Thanh toán</th>
+                                <th>Tổng tiền</th>
+                                <th>Trạng thái</th>
+                                <th>Thao tác</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="orderTable"></tbody>
+                    </table>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- ĐƠN TẠM -->
+
+        <section class="page" id="page-held">
+
+            <div class="panel">
+                <div class="section-heading">
+                    <h3>Đơn hàng đang chờ</h3>
+                </div>
+
+                <div id="heldList"
+                     class="held-grid"></div>
+            </div>
+
+        </section>
+
+        <!-- DOANH THU -->
+
+        <section class="page" id="page-reports">
+
+            <div class="toolbar">
+
+                <select id="reportPeriod"
+                        onchange="renderReports()">
+                    <option value="today">Hôm nay</option>
+                    <option value="week">7 ngày gần nhất</option>
+                    <option value="month">Tháng này</option>
+                    <option value="all">Toàn bộ thời gian</option>
+                </select>
+
+            </div>
+
+            <div class="stats-grid">
+
+                <div class="stat-card featured">
+                    <span>Tổng doanh thu</span>
+                    <h3 id="reportRevenue">0đ</h3>
+                    <small>Doanh thu sau giảm giá</small>
+                </div>
+
+                <div class="stat-card">
+                    <span>Đơn thành công</span>
+                    <h3 id="reportOrders">0</h3>
+                    <small>Hóa đơn</small>
+                </div>
+
+                <div class="stat-card">
+                    <span>Tiền mặt</span>
+                    <h3 id="reportCash">0đ</h3>
+                    <small>Thanh toán trực tiếp</small>
+                </div>
+
+                <div class="stat-card">
+                    <span>Chuyển khoản</span>
+                    <h3 id="reportBank">0đ</h3>
+                    <small>MB Bank</small>
+                </div>
+
+                <div class="stat-card">
+                    <span>Số ly đã bán</span>
+                    <h3 id="reportCups">0</h3>
+                </div>
+
+                <div class="stat-card">
+                    <span>Trung bình đơn hàng</span>
+                    <h3 id="reportAverage">0đ</h3>
+                </div>
+
+            </div>
+
+            <div class="report-grid">
+
+                <div class="panel">
+                    <h3>Doanh thu 7 ngày gần nhất</h3>
+                    <div id="revenueChart"
+                         class="revenue-chart"></div>
+                </div>
+
+                <div class="panel">
+                    <h3>Phương thức thanh toán</h3>
+                    <div id="paymentChart"></div>
+                </div>
+
+            </div>
+
+            <div class="panel">
+                <h3>Đồ uống bán chạy</h3>
+                <div id="bestSellers"></div>
+            </div>
+
+        </section>
+
+        <!-- QUẢN LÝ CA -->
+
+        <section class="page" id="page-shift">
+
+            <div class="panel">
+
+                <div class="section-heading">
+                    <h3>Quản lý ca bán hàng</h3>
+                    <span id="shiftStatus"
+                          class="muted"></span>
+                </div>
+
+                <div class="form-grid">
+
+                    <div class="field">
+                        <label>Tiền đầu ca</label>
+                        <input id="openingCash"
+                               type="number"
+                               min="0"
+                               value="0"
+                               oninput="calculateShift()">
+                    </div>
+
+                    <div class="field">
+                        <label>Tiền mặt thu thêm</label>
+                        <input id="otherIncome"
+                               type="number"
+                               min="0"
+                               value="0"
+                               oninput="calculateShift()">
+                    </div>
+
+                    <div class="field">
+                        <label>Chi tiền mặt</label>
+                        <input id="otherExpense"
+                               type="number"
+                               min="0"
+                               value="0"
+                               oninput="calculateShift()">
+                    </div>
+
+                    <div class="field">
+                        <label>Tiền mặt kiểm đếm</label>
+                        <input id="actualCash"
+                               type="number"
+                               min="0"
+                               value="0"
+                               oninput="calculateShift()">
+                    </div>
+
+                </div>
+
+                <div class="divider"></div>
+
+                <div class="summary-row">
+                    <span>Doanh thu tiền mặt</span>
+                    <strong id="shiftCashSales">0đ</strong>
+                </div>
+
+                <div class="summary-row">
+                    <span>Doanh thu chuyển khoản</span>
+                    <strong id="shiftBankSales">0đ</strong>
+                </div>
+
+                <div class="total-row">
+                    <span>Tiền mặt dự kiến</span>
+                    <strong id="expectedCash">0đ</strong>
+                </div>
+
+                <div class="summary-row">
+                    <span>Chênh lệch thực tế</span>
+                    <strong id="cashDifference">0đ</strong>
+                </div>
+
+                <div class="toolbar">
+
+                    <button class="secondary-btn"
+                            onclick="openShift()">
+                        Mở ca mới
+                    </button>
+
+                    <button class="primary-btn"
+                            onclick="closeShift()">
+                        Kết thúc ca
+                    </button>
+
+                </div>
+
+            </div>
+
+            <div class="panel">
+
+                <h3>Lịch sử kết ca</h3>
+
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Thời gian</th>
+                                <th>Dự kiến</th>
+                                <th>Thực tế</th>
+                                <th>Chênh lệch</th>
+                            </tr>
+                        </thead>
+                        <tbody id="shiftHistory"></tbody>
+                    </table>
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- CÀI ĐẶT ADMIN -->
+
+        <section class="page" id="page-settings">
+
+            <div class="panel" id="adminLogin">
+
+                <div class="login-box">
+
+                    <img src="icon.svg" alt="DGON">
+
+                    <h3>Quản trị cửa hàng</h3>
+
+                    <p class="muted">
+                        Nhập mã PIN để truy cập cài đặt.
+                    </p>
+
+                    <input id="adminPin"
+                           type="password"
+                           inputmode="numeric"
+                           placeholder="Mã PIN quản trị"
+                           onkeydown="if(event.key==='Enter')loginAdmin()">
+
+                    <button class="primary-btn full"
+                            onclick="loginAdmin()">
+                        Đăng nhập quản trị
+                    </button>
+
+                </div>
+
+            </div>
+
+            <div id="adminContent" hidden>
+
+                <div class="panel">
+
+                    <div class="section-heading">
+
+                        <h3>Quản lý thực đơn</h3>
+
+                        <button class="primary-btn"
+                                onclick="openProductModal()">
+                            + Thêm đồ uống
+                        </button>
+
+                    </div>
+
+                    <div class="table-wrap">
+
+                        <table>
+
+                            <thead>
+                                <tr>
+                                    <th>Đồ uống</th>
+                                    <th>Danh mục</th>
+                                    <th>Size M</th>
+                                    <th>Size L</th>
+                                    <th>Trạng thái</th>
+                                    <th>Thao tác</th>
+                                </tr>
+                            </thead>
+
+                            <tbody id="adminProducts"></tbody>
+
+                        </table>
+
+                    </div>
+
+                </div>
+
+                <div class="panel">
+
+                    <h3>Thông tin cửa hàng</h3>
+
+                    <form id="storeForm"
+                          class="form-grid">
+
+                        <div class="field">
+                            <label>Tên cửa hàng</label>
+                            <input id="storeName" required>
+                        </div>
+
+                        <div class="field">
+                            <label>Số điện thoại</label>
+                            <input id="storePhone">
+                        </div>
+
+                        <div class="field wide">
+                            <label>Địa chỉ</label>
+                            <input id="storeAddress">
+                        </div>
+
+                        <div class="field">
+                            <label>Số tài khoản MB Bank</label>
+                            <input id="storeAccount"
+                                   inputmode="numeric"
+                                   pattern="[0-9]+"
+                                   required>
+                        </div>
+
+                        <div class="field">
+                            <label>Tên chủ tài khoản (tùy chọn)</label>
+                            <input id="storeAccountName">
+                        </div>
+
+                        <div class="field wide">
+
+                            <label class="checkbox-label">
+                                <input id="soundEnabled"
+                                       type="checkbox">
+                                Phát chuông khi thanh toán thành công
+                            </label>
+
+                        </div>
+
+                        <div class="toolbar wide">
+
+                            <button class="primary-btn"
+                                    type="submit">
+                                Lưu cài đặt
+                            </button>
+
+                            <button class="secondary-btn"
+                                    type="button"
+                                    onclick="playSuccessSound(true)">
+                                Thử tiếng chuông
+                            </button>
+
+                        </div>
+
+                    </form>
+
+                </div>
+
+                <div class="panel">
+
+                    <h3>Bảo mật quản trị</h3>
+
+                    <div class="form-grid">
+
+                        <div class="field">
+                            <label>PIN hiện tại</label>
+                            <input id="oldPin"
+                                   type="password"
+                                   inputmode="numeric">
+                        </div>
+
+                        <div class="field">
+                            <label>PIN mới (ít nhất 4 số)</label>
+                            <input id="newPin"
+                                   type="password"
+                                   inputmode="numeric">
+                        </div>
+
+                    </div>
+
+                    <button class="primary-btn"
+                            onclick="changePin()">
+                        Đổi mã PIN
+                    </button>
+
+                </div>
+
+                <div class="panel">
+
+                    <h3>Sao lưu và khôi phục dữ liệu</h3>
+
+                    <p class="muted description">
+                        Dữ liệu được lưu trên thiết bị.
+                        Hãy sao lưu thường xuyên để tránh mất hóa đơn.
+                    </p>
+
+                    <div class="toolbar">
+
+                        <button class="primary-btn"
+                                onclick="backupData()">
+                            Tải bản sao lưu
+                        </button>
+
+                        <button class="secondary-btn"
+                                onclick="document.getElementById('restoreFile').click()">
+                            Khôi phục dữ liệu
+                        </button>
+
+                        <input id="restoreFile"
+                               type="file"
+                               accept=".json,application/json"
+                               hidden>
+
+                    </div>
+
+                </div>
+
+                <button class="secondary-btn"
+                        onclick="logoutAdmin()">
+                    Đăng xuất quản trị
+                </button>
+
+            </div>
+
+        </section>
+
+        <footer class="footer">
+            DGON Coffee & Fruit · Design by Thăng Quang
+        </footer>
+
+    </main>
+
+</div>
+
+<!-- NÚT GIỎ HÀNG TRÊN ĐIỆN THOẠI -->
+
+<button class="mobile-cart"
+        id="mobileCart"
+        onclick="scrollToCart()">
+
+    <span>Giỏ hàng · <b id="mobileCount">0</b> ly</span>
+
+    <strong id="mobileTotal">0đ</strong>
+
+    <span>→</span>
+
+</button>
+
+<!-- MODAL HÓA ĐƠN -->
+
+<div class="modal" id="receiptModal">
+
+    <div class="modal-content">
+
+        <button class="modal-close"
+                onclick="closeModal('receiptModal')">
+            ×
+        </button>
+
+        <div class="success-icon"
+             id="receiptSuccess">✓</div>
+
+        <h2 class="center"
+            id="receiptTitle">
+            Thanh toán thành công!
+        </h2>
+
+        <div id="receiptContent"
+             class="receipt"></div>
+
+        <div class="modal-actions">
+
+            <button class="secondary-btn"
+                    onclick="printReceipt()">
+                In hóa đơn
+            </button>
+
+            <button class="primary-btn"
+                    onclick="closeModal('receiptModal')">
+                Hoàn tất
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- MODAL THÊM / SỬA SẢN PHẨM -->
+
+<div class="modal" id="productModal">
+
+    <div class="modal-content">
+
+        <button class="modal-close"
+                onclick="closeModal('productModal')">
+            ×
+        </button>
+
+        <h2 id="productModalTitle">
+            Thêm đồ uống
+        </h2>
+
+        <form id="productForm">
+
+            <input type="hidden" id="editProductId">
+
+            <div class="field">
+
+                <label>Tên đồ uống</label>
+
+                <input id="productName"
+                       placeholder="Nhập tên đồ uống"
+                       required>
+
+            </div>
+
+            <div class="field">
+
+                <label>Danh mục</label>
+
+                <select id="productCategory">
+                    <option value="fruit">Thanh long & Trà</option>
+                    <option value="brew">Cold Brew</option>
+                    <option value="coffee">Cà phê</option>
+                    <option value="other">Khác</option>
+                </select>
+
+            </div>
+
+            <div class="form-grid">
+
+                <div class="field">
+
+                    <label class="checkbox-label">
+                        <input type="checkbox"
+                               id="enableM" checked>
+                        Size M (500ml)
+                    </label>
+
+                    <input id="priceM"
+                           type="number"
+                           min="0"
+                           step="1000"
+                           placeholder="Giá size M">
+
+                </div>
+
+                <div class="field">
+
+                    <label class="checkbox-label">
+                        <input type="checkbox"
+                               id="enableL" checked>
+                        Size L (700ml)
+                    </label>
+
+                    <input id="priceL"
+                           type="number"
+                           min="0"
+                           step="1000"
+                           placeholder="Giá size L">
+
+                </div>
+
+            </div>
+
+            <div class="field">
+
+                <label>Ảnh đồ uống</label>
+
+                <input id="productImage"
+                       type="file"
+                       accept="image/*">
+
+                <img id="imagePreview"
+                     class="image-preview"
+                     hidden>
+
+                <button type="button"
+                        class="small-btn"
+                        onclick="removeProductImage()">
+                    Bỏ ảnh
+                </button>
+
+            </div>
+
+            <label class="checkbox-label">
+                <input id="productActive"
+                       type="checkbox" checked>
+                Đang kinh doanh
+            </label>
+
+            <button type="submit"
+                    class="primary-btn full">
+                Lưu đồ uống
+            </button>
+
+        </form>
+
+    </div>
+
+</div>
+
+<div id="toast" class="toast"></div>
+
+</body>
+</html>

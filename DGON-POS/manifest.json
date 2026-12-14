@@ -1,0 +1,31 @@
+
+{
+    "id": "./",
+    "name": "DGON Coffee & Fruit - POS",
+    "short_name": "DGON POS",
+    "description": "Ứng dụng quản lý bán hàng DGON Coffee & Fruit. Design by Thăng Quang.",
+    "lang": "vi",
+    "start_url": "./index.html",
+    "scope": "./",
+    "display": "standalone",
+    "display_override": [
+        "standalone",
+        "minimal-ui"
+    ],
+    "orientation": "any",
+    "background_color": "#FAF3F5",
+    "theme_color": "#873448",
+    "categories": [
+        "business",
+        "productivity",
+        "food"
+    ],
+    "icons": [
+        {
+            "src": "./icon.svg",
+            "sizes": "any",
+            "type": "image/svg+xml",
+            "purpose": "any"
+        }
+    ]
+}
