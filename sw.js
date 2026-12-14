@@ -1,5 +1,10 @@
 
-const CACHE_NAME = "dgon-pos-splash-v6";
+/* ==========================================
+   DGON-POS - SERVICE WORKER V8
+   Design by Thang Quang
+========================================== */
+
+const CACHE_NAME = "dgon-pos-splash-v8";
 
 const ASSETS = [
     "./",
@@ -7,6 +12,7 @@ const ASSETS = [
     "./style.css",
     "./app.js",
     "./manifest.json",
+    "./icon.svg",
     "./anh1.png",
     "./anh2.png",
     "./splash.css",
@@ -14,72 +20,81 @@ const ASSETS = [
 ];
 
 // ==========================================
-// CAI DAT SERVICE WORKER
+// INSTALL
 // ==========================================
 
 self.addEventListener("install", (event) => {
 
     event.waitUntil(
 
-        caches.open(CACHE_NAME)
+        (async () => {
 
-            .then((cache) => {
+            const cache = await caches.open(
+                CACHE_NAME
+            );
 
-                console.log("DGON-POS: Creating cache");
+            const requests = ASSETS.map(
+                (asset) => new Request(
+                    new URL(
+                        asset,
+                        self.registration.scope
+                    ),
+                    { cache: "reload" }
+                )
+            );
 
-                return cache.addAll(ASSETS);
+            await cache.addAll(requests);
 
-            })
+            await self.skipWaiting();
 
-            .then(() => self.skipWaiting())
+        })()
 
     );
 
 });
 
 // ==========================================
-// XOA CACHE CU
+// ACTIVATE
 // ==========================================
 
 self.addEventListener("activate", (event) => {
 
     event.waitUntil(
 
-        caches.keys()
+        (async () => {
 
-            .then((keys) => {
+            const keys = await caches.keys();
 
-                return Promise.all(
+            await Promise.all(
 
-                    keys
+                keys
 
-                        .filter((key) =>
+                    .filter((key) =>
 
-                            key.startsWith("dgon-pos") &&
-                            key !== CACHE_NAME
+                        key.startsWith("dgon-pos") &&
+                        key !== CACHE_NAME
 
-                        )
+                    )
 
-                        .map((key) => caches.delete(key))
+                    .map((key) => caches.delete(key))
 
-                );
+            );
 
-            })
+            await self.clients.claim();
 
-            .then(() => self.clients.claim())
+        })()
 
     );
 
 });
 
 // ==========================================
-// XU LY TAI NGUYEN
+// FETCH
 // ==========================================
 
 self.addEventListener("fetch", (event) => {
 
     const request = event.request;
-
     const url = new URL(request.url);
 
     if (request.method !== "GET") {
@@ -96,16 +111,24 @@ self.addEventListener("fetch", (event) => {
 
     event.respondWith(
 
-        fetch(request, { cache: "no-cache" })
+        (async () => {
 
-            .then(async (response) => {
+            const cache = await caches.open(
+                CACHE_NAME
+            );
+
+            try {
+
+                // Uu tien phien ban moi tu GitHub
+
+                const response = await fetch(
+                    request,
+                    { cache: "no-cache" }
+                );
 
                 if (response.ok) {
 
                     try {
-
-                        const cache =
-                            await caches.open(CACHE_NAME);
 
                         await cache.put(
                             request,
@@ -114,59 +137,98 @@ self.addEventListener("fetch", (event) => {
 
                     } catch (error) {
 
-                        console.warn("Cache error:", error);
+                        console.warn(
+                            "DGON cache error:",
+                            error
+                        );
 
                     }
+
+                }
+
+                if (response.status >= 500) {
+
+                    throw new Error(
+                        "Server unavailable"
+                    );
 
                 }
 
                 return response;
 
-            })
+            } catch (error) {
 
-            .catch(async () => {
-
-                const cache =
-                    await caches.open(CACHE_NAME);
+                // Su dung cache khi mat mang
 
                 const cachedResponse =
                     await cache.match(request);
 
                 if (cachedResponse) {
+
                     return cachedResponse;
+
                 }
+
+                // Ho tro cac file co tham so phien ban
+
+                const assetUrl = new URL(
+                    request.url
+                );
+
+                assetUrl.search = "";
+
+                const cachedAsset =
+                    await cache.match(
+                        assetUrl.href
+                    );
+
+                if (cachedAsset) {
+
+                    return cachedAsset;
+
+                }
+
+                // Trang mac dinh khi offline
 
                 if (request.mode === "navigate") {
 
                     const fallback =
-                        await cache.match("./index.html");
+                        await cache.match(
+                            "./index.html"
+                        );
 
                     if (fallback) {
+
                         return fallback;
+
                     }
 
                 }
 
                 return new Response(
-                    "DGON-POS: Khong co ket noi mang",
+
+                    "DGON-POS: Không có kết nối mạng",
+
                     {
                         status: 503,
-                        statusText: "Service Unavailable",
                         headers: {
                             "Content-Type":
                                 "text/plain; charset=utf-8"
                         }
                     }
+
                 );
 
-            })
+            }
+
+        })()
 
     );
 
 });
 
 // ==========================================
-// CAP NHAT UNG DUNG
+// NHAN LENH CAP NHAT
 // ==========================================
 
 self.addEventListener("message", (event) => {
@@ -176,7 +238,9 @@ self.addEventListener("message", (event) => {
         event.data?.type === "SKIP_WAITING"
     ) {
 
-        self.skipWaiting();
+        event.waitUntil(
+            self.skipWaiting()
+        );
 
     }
 

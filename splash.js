@@ -1,6 +1,6 @@
 
 /* ==========================================
-   DGON-POS - SPLASH SCREEN
+   DGON-POS - SPLASH SCREEN V8
    Design by Thang Quang
 ========================================== */
 
@@ -9,11 +9,25 @@
 
     const SPLASH_DURATION = 2500;
     const FADE_DURATION = 650;
+    const BACKGROUND_DURATION = 3000;
+
+    let splashTimer = null;
+    let fadeTimer = null;
+    let hiddenAt = 0;
 
     function showDgonSplash() {
 
-        if (document.getElementById("dgonSplash")) {
+        if (!document.body || document.hidden) {
             return;
+        }
+
+        clearTimeout(splashTimer);
+        clearTimeout(fadeTimer);
+
+        const oldSplash = document.getElementById("dgonSplash");
+
+        if (oldSplash) {
+            oldSplash.remove();
         }
 
         document.body.classList.add("dgon-loading");
@@ -21,8 +35,12 @@
         const splash = document.createElement("div");
 
         splash.id = "dgonSplash";
+
         splash.setAttribute("role", "status");
-        splash.setAttribute("aria-label", "Đang khởi động DGON");
+        splash.setAttribute(
+            "aria-label",
+            "Chào mừng đến với DGON"
+        );
 
         splash.innerHTML = `
             <div class="dgon-splash-circle dgon-circle-1"></div>
@@ -31,6 +49,10 @@
             <div class="dgon-splash-circle dgon-circle-4"></div>
 
             <div class="dgon-splash-content">
+
+                <div class="dgon-welcome">
+                    WELCOME TO
+                </div>
 
                 <div class="dgon-splash-logo-box">
 
@@ -46,6 +68,7 @@
                         src="./anh2.png"
                         alt="DGON Logo"
                         class="dgon-splash-logo"
+                        loading="eager"
                     >
 
                     <div
@@ -62,11 +85,13 @@
                 </h1>
 
                 <p class="dgon-splash-subtitle">
-                    COFFEE & FRUIT
+                    COFFEE &amp; FRUIT
                 </p>
 
+                <div class="dgon-splash-line"></div>
+
                 <p class="dgon-splash-slogan">
-                    Fresh & Sweet.
+                    Fresh &amp; Sweet.
                 </p>
 
                 <p class="dgon-splash-description">
@@ -109,9 +134,10 @@
         );
 
         function showFallback() {
+
             logo.hidden = true;
-            logo.style.display = "none";
             fallback.hidden = false;
+
         }
 
         logo.addEventListener("error", showFallback);
@@ -120,7 +146,12 @@
             showFallback();
         }
 
-        setTimeout(hideDgonSplash, SPLASH_DURATION);
+        splashTimer = setTimeout(function () {
+
+            hideDgonSplash();
+
+        }, SPLASH_DURATION);
+
     }
 
     function hideDgonSplash() {
@@ -130,15 +161,18 @@
         );
 
         if (!splash) {
+
             document.body.classList.remove(
                 "dgon-loading"
             );
+
             return;
+
         }
 
         splash.classList.add("dgon-splash-hide");
 
-        setTimeout(function () {
+        fadeTimer = setTimeout(function () {
 
             splash.remove();
 
@@ -147,16 +181,81 @@
             );
 
         }, FADE_DURATION);
+
     }
 
+    // ==========================================
+    // KHOI DONG LAN DAU
+    // ==========================================
+
     if (document.body) {
+
         showDgonSplash();
+
     } else {
+
         document.addEventListener(
             "DOMContentLoaded",
             showDgonSplash,
             { once: true }
         );
+
     }
+
+    // ==========================================
+    // MO LAI APP TU CHE DO CHAY NEN
+    // ==========================================
+
+    document.addEventListener(
+        "visibilitychange",
+        function () {
+
+            if (document.hidden) {
+
+                hiddenAt = Date.now();
+
+                return;
+
+            }
+
+            const backgroundTime =
+                Date.now() - hiddenAt;
+
+            if (
+                hiddenAt > 0 &&
+                backgroundTime >= BACKGROUND_DURATION
+            ) {
+
+                showDgonSplash();
+
+            }
+
+            hiddenAt = 0;
+
+        }
+    );
+
+    // ==========================================
+    // KHOI PHUC TRANG TU BO NHO TRINH DUYET
+    // ==========================================
+
+    window.addEventListener(
+        "pageshow",
+        function (event) {
+
+            if (event.persisted) {
+
+                hiddenAt = 0;
+
+                showDgonSplash();
+
+            }
+
+        }
+    );
+
+    // Ho tro kiem tra thu cong
+
+    window.showDgonSplash = showDgonSplash;
 
 })();

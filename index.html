@@ -26,12 +26,12 @@
           rel="stylesheet">
 
     <link rel="stylesheet" href="./style.css">
-    <link rel="stylesheet" href="./splash.css">
+    <link rel="stylesheet" href="./splash.css?v=8">
     <script src="./app.js" defer></script>
 </head>
 
 <body>
-
+<script src="./splash.js?v=8"></script>
 <div class="app">
 
     <!-- THANH ĐIỀU HƯỚNG -->
@@ -1043,27 +1043,93 @@
 
 <div id="toast" class="toast"></div>
 
+
 <!-- DANG KY SERVICE WORKER -->
 
 <script>
+
     if ("serviceWorker" in navigator) {
-        window.addEventListener("load", async function () {
-            try {
-                const existing =
-                    await navigator.serviceWorker.getRegistration("./");
 
-                const registration = existing ||
-                    await navigator.serviceWorker.register("./sw.js");
+        window.addEventListener(
+            "load",
+            async function () {
 
-                await registration.update();
+                try {
 
-                console.log("DGON-POS PWA ready");
-            } catch (error) {
-                console.error("Service Worker error:", error);
+                    const registration =
+                        await navigator.serviceWorker.register(
+                            "./sw.js",
+                            {
+                                updateViaCache: "none"
+                            }
+                        );
+
+                    await registration.update();
+
+                    if (registration.waiting) {
+
+                        registration.waiting.postMessage(
+                            {
+                                type: "SKIP_WAITING"
+                            }
+                        );
+
+                    }
+
+                    registration.addEventListener(
+                        "updatefound",
+                        function () {
+
+                            const worker =
+                                registration.installing;
+
+                            if (!worker) {
+                                return;
+                            }
+
+                            worker.addEventListener(
+                                "statechange",
+                                function () {
+
+                                    if (
+                                        worker.state === "installed" &&
+                                        registration.waiting
+                                    ) {
+
+                                        registration.waiting.postMessage(
+                                            {
+                                                type: "SKIP_WAITING"
+                                            }
+                                        );
+
+                                    }
+
+                                }
+                            );
+
+                        }
+                    );
+
+                    console.log(
+                        "DGON-POS V8 ready"
+                    );
+
+                } catch (error) {
+
+                    console.error(
+                        "Service Worker error:",
+                        error
+                    );
+
+                }
+
             }
-        });
+        );
+
     }
+
 </script>
 
 </body>
 </html>
+
